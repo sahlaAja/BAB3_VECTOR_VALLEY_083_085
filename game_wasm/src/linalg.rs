@@ -69,8 +69,26 @@ pub fn trainer_can_see(
     _range: f32,
     _fov_degrees: f32,
 ) -> bool {
-    let _ = PI; // Gunakan (fov_degrees * 0.5 * PI / 180.0).cos()
-    todo!("Implementasikan deteksi jarak (Norm) dan sudut pandang (Dot Product)")
+    let d = Vec2::new(player_pos.x - trainer_pos.x, player_pos.y - trainer_pos.y);
+    let dist = d.norm();
+
+    if dist < 1e-6 || dist > range {
+        return false;
+    }
+
+    let f_norm = trainer_dir.norm();
+    if f_norm < 1e-6 {
+        return false;
+    }
+
+    let d_dir = Vec2::new(d.x / dist, d.y / dist);
+    let f_dir = Vec2::new(trainer_dir.x / f_norm, trainer_dir.y / f.norm);
+
+    let cos_theta = d_dir.dot(f_dir);
+    let half_fov_rad = fov_degrees * 0.5 * PI / 180.0;
+    let cos_threshold = half_fov_rad.cos();
+
+    cos_theta >= cos_threshold
 }
 
 // ==========================================
