@@ -31,7 +31,7 @@ impl Vec2 {
 
     /// TUGAS 2 (Bab 3.2): Hitung norma Euclidean (panjang vektor) `||v||`.
     pub fn norm(self) -> f32 {
-        todo!("Implementasikan sqrt(v . v)")
+        self.dot(self).sqrt()
     }
 
     /// TUGAS 3 (Bab 3.2): Normalisasi vektor (kembalikan `(0, 0)` jika normanya kurang dari `1e-6`).
