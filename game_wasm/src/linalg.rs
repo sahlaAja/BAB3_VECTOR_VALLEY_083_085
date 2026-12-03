@@ -69,11 +69,11 @@ impl Vec2 {
 /// Kembalikan `true` jika jarak ke pemain tidak melebihi `range` dan sudut antara arah
 /// hadap Trainer dan arah ke pemain tidak melebihi `fov_degrees / 2`.
 pub fn trainer_can_see(
-    _trainer_pos: Vec2,
-    _trainer_dir: Vec2,
-    _player_pos: Vec2,
-    _range: f32,
-    _fov_degrees: f32,
+    trainer_pos: Vec2,
+    trainer_dir: Vec2,
+    player_pos: Vec2,
+    range: f32,
+    fov_degrees: f32,
 ) -> bool {
     let d = Vec2::new(player_pos.x - trainer_pos.x, player_pos.y - trainer_pos.y);
     let dist = d.norm();
@@ -88,7 +88,7 @@ pub fn trainer_can_see(
     }
 
     let d_dir = Vec2::new(d.x / dist, d.y / dist);
-    let f_dir = Vec2::new(trainer_dir.x / f_norm, trainer_dir.y / f.norm);
+    let f_dir = Vec2::new(trainer_dir.x / f_norm, trainer_dir.y / f_norm);
 
     let cos_theta = d_dir.dot(f_dir);
     let half_fov_rad = fov_degrees * 0.5 * PI / 180.0;
