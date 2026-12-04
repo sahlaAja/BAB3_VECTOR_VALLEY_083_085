@@ -107,6 +107,7 @@
       btn.addEventListener('pointerleave', release);
     });
 
+    let distanceWalked = 0;
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (loginBtn.disabled) return;
@@ -140,6 +141,7 @@
         const wasm = await wasmMod.default();
         engine = new wasmMod.GameEngine(data.pos_x, data.pos_y);
         const userId = data.user_id;
+        distanceWalked = Number(data.distance_walked) || 0;
         upassInput.value = '';
         saveMsgEl.textContent = '';
 
@@ -156,7 +158,7 @@
             const px = new Uint8ClampedArray(wasm.memory.buffer, engine.get_buffer_ptr(), 240 * 160 * 4);
             ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
-            statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText}`;
+            statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)}`;
             hudEl.style.color = engine.is_spotted() ? '#f7768e' : '#a9b1d6';
             hudEl.textContent = engine.is_spotted()
               ? '⚠️ TERDETEKSI OLEH TRAINER! (Bab 3.2, hasil kali titik)'
@@ -209,10 +211,13 @@
           saveMsgEl.textContent = data.error || 'Gagal menyimpan progres.';
           return;
         }
+        const data = await resp.json();
+        distanceWalked = Number(data.distance_walked) || 0;
         saveMsgEl.style.color = '#9ece6a';
-        saveMsgEl.textContent = 'Progres tersimpan di game.db.';
+        saveMsgEl.textContent =
+          `Progres tersimpan! Total jarak: ${distanceWalked.toFixed(2)}`;
         setTimeout(() => {
-          if (saveMsgEl.textContent === 'Progres tersimpan di game.db.') {
+          if (saveMsgEl.textContent.startsWith('Progres tersimpan!')) {
             saveMsgEl.textContent = '';
           }
         }, 2500);

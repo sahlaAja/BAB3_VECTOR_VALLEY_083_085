@@ -49,6 +49,7 @@ struct AuthRes {
     user_id: i64,
     pos_x: f32,
     pos_y: f32,
+    distance_walked: f64,
 }
 
 #[derive(Serialize)]
@@ -60,6 +61,11 @@ struct ErrRes {
 struct SaveReq {
     pos_x: f32,
     pos_y: f32,
+}
+
+#[derive(Serialize)]
+struct SaveRes {
+    distance_walked: f64,
 }
 
 fn api_error(status: StatusCode, message: &str) -> ApiError {
@@ -119,6 +125,28 @@ fn migrate_passwords(conn: &mut Connection) -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+fn migrate_stats(conn: &Connection) -> rusqlite::Result<()> {
+    let column_exists = conn.query_row(
+        "SELECT EXISTS(
+            SELECT 1
+            FROM pragma_table_info('player_saves')
+            WHERE name = 'distance_walked'
+        )",
+        [],
+        |row| row.get::<_, bool>(0),
+    )?;
+
+    if !column_exists {
+        let migration = include_str!("../../migrations/02_add_stats.sql");
+        conn.execute_batch(migration)?;
+        println!("Migrasi distance_walked berhasil dijalankan.");
+    } else {
+        println!("Kolom distance_walked sudah tersedia.");
+    }
+
+    Ok(())
+}
+
 fn resolve_paths() -> (PathBuf, PathBuf) {
     if Path::new("../public").is_dir() {
         (PathBuf::from("game.db"), PathBuf::from("../public"))
@@ -135,6 +163,7 @@ async fn main() {
     let init_sql = include_str!("../../migrations/01_init.sql");
     conn.execute_batch(init_sql).expect("Gagal menjalankan migrasi SQLite");
     migrate_passwords(&mut conn).expect("Gagal menjalankan migrasi kata sandi");
+    migrate_stats(&conn).expect("Gagal menjalankan migrasi statistik");
 
     let state = Arc::new(AppState {
         db: Mutex::new(conn),
@@ -211,17 +240,25 @@ fn authenticate(db: &Mutex<Connection>, req: AuthReq) -> Result<AuthRes, ApiErro
         [user_id],
     )
     .map_err(internal_error)?;
-    let (pos_x, pos_y) = conn
+    let (pos_x, pos_y, distance_walked) = conn
         .query_row(
-            "SELECT pos_x, pos_y FROM player_saves WHERE user_id = ?1",
+            "SELECT pos_x, pos_y, distance_walked FROM player_saves WHERE user_id = ?1",
             [user_id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                ))
+            },
         )
         .map_err(internal_error)?;
+
     Ok(AuthRes {
         user_id,
         pos_x,
         pos_y,
+        distance_walked,
     })
 }
 
@@ -285,7 +322,7 @@ async fn save_progress(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
     Json(req): Json<SaveReq>,
-) -> Result<&'static str, ApiError> {
+) -> Result<Json<SaveRes>, ApiError> {
     let user_id = {
         let sessions = lock(&state.sessions)?;
         session_token(&headers)
@@ -300,15 +337,52 @@ async fn save_progress(
             })?
     };
     let conn = lock(&state.db)?;
-    let affected = conn.execute(
-        "UPDATE player_saves SET pos_x = ?1, pos_y = ?2, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?3",
-        params![req.pos_x, req.pos_y, user_id],
-    ).map_err(internal_error)?;
+    // Ambil posisi dan total jarak sebelumnya
+    let (old_x, old_y, old_distance) = conn
+        .query_row(
+            "SELECT pos_x, pos_y, distance_walked
+            FROM player_saves
+            WHERE user_id = ?1",
+            [user_id],
+            |row| {
+                Ok((
+                    row.get::<_, f32>(0)?,
+                    row.get::<_, f32>(1)?,
+                    row.get::<_, f64>(2)?,
+                ))
+            },
+        )
+        .map_err(internal_error)?;
+
+    // Hitung jarak perpindahan pemain
+    let dx = req.pos_x as f64 - old_x as f64;
+    let dy = req.pos_y as f64 - old_y as f64;
+    let distance = dx.hypot(dy);
+
+    // Tambahkan ke total jarak
+    let new_distance = old_distance + distance;
+
+    // Simpan posisi dan total jarak terbaru
+    let affected = conn
+        .execute(
+            "UPDATE player_saves
+            SET pos_x = ?1,
+                pos_y = ?2,
+                distance_walked = ?3,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE user_id = ?4",
+            params![req.pos_x, req.pos_y, new_distance, user_id],
+        )
+        .map_err(internal_error)?;
+
     if affected == 0 {
         return Err(api_error(
-            StatusCode::NOT_FOUND,
-            "Progres tersimpan untuk akun ini tidak ditemukan.",
+            StatusCode::NOT_FOUND, 
+            "Save tidak ditemukan",
         ));
     }
-    Ok("OK")
+
+    Ok(Json(SaveRes {
+        distance_walked: new_distance,
+    }))
 }
