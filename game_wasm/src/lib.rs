@@ -447,7 +447,7 @@ impl GameEngine {
             self.draw_carrot(cx, cy);
         }
 
-        // NPC Penjaga Hutan (sementara masih kotak biru — nanti diupdate Sahla di Tahap 2)
+        // NPC Penjaga Hutan (Rubah) + indikator arah hadap & tanda !
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
         self.draw_fox_guardian(tx, ty);
         let face_x = tx + 7 + (self.trainer_dir.x * 5.0) as i32;

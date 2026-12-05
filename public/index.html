@@ -335,7 +335,7 @@
       <span class="legend-chip"><span class="dot" style="background:#8ed0f8;border:1px solid #59a9dc;"></span>Wind Zone (u + w)</span>
       <span class="legend-chip"><span class="dot" style="background:#c2ecff;border:1px solid #88c8ea;"></span>Lantai Es (Inersia)</span>
       <span class="legend-chip"><span class="dot" style="background:#60966c;"></span>Pohon & Semak (Proyeksi)</span>
-      <span class="legend-chip"><span class="dot" style="background:#2850dc;"></span>Penjaga Hutan (LOS)</span>
+      <span class="legend-chip"><span class="dot" style="background:#e08048;"></span>Penjaga Hutan (Patroli & LOS)</span>
     </div>
   </div>
   <div class="controls">
@@ -452,13 +452,13 @@
             statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)} | ${carrotsText}`;
 
             if (engine.has_reached_home()) {
-              hudEl.style.color = '#9ece6a';
+              hudEl.style.color = '#2f7a44';
               hudEl.textContent = '🏡 YEAY! Kelinci berhasil mengumpulkan semua wortel dan pulang ke rumah!';
             } else if (engine.is_spotted()) {
-              hudEl.style.color = '#f7768e';
+              hudEl.style.color = '#c94a63';
               hudEl.textContent = '⚠️ TERDETEKSI PENJAGA HUTAN! (Bab 3.2: Dot Product + Patroli Vektor)';
             } else {
-              hudEl.style.color = '#d8e6d5';
+              hudEl.style.color = '#365442';
               hudEl.textContent = '🐰 Kumpulkan 3 wortel lalu pulang ke rumah! | 💨 Angin: u + w | 🦊 Penjaga: Patroli';
             }
 
