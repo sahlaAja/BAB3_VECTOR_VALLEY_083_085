@@ -3,50 +3,340 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Starter Kit - Vector Valley</title>
-  <style>
+  <title>The Lost Bunny - Whimsical Forest Adventure</title>
+<style>
     * { box-sizing: border-box; user-select: none; }
     input { user-select: text; }
-    body { margin: 0; background: #1a1b26; color: #fff; font-family: monospace; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; touch-action: none; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #24283b; font-size: 12px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
-    #btn-save { padding: 6px 10px; border-radius: 4px; border: none; background: #7aa2f7; color: #1a1b26; font-weight: bold; cursor: pointer; }
-    #btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 8px; min-height: 0; }
-    canvas { width: 100%; max-width: 720px; max-height: 100%; aspect-ratio: 3/2; image-rendering: pixelated; border: 4px solid #414868; border-radius: 8px; background: #11131c; }
-    .controls { display: none; height: 34dvh; padding: 12px 24px; justify-content: space-between; align-items: center; background: #24283b; }
-    @media (pointer: coarse) { .controls { display: flex; } }
-    .dpad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 4px; }
-    .btn { background: #414868; border: none; border-radius: 8px; color: #fff; font-size: 18px; touch-action: none; }
-    .btn:active { background: #7aa2f7; color: #1a1b26; }
-    #login-box { position: fixed; inset: 0; background: #1a1b26; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; z-index: 10; padding: 16px; }
-    #login-form { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    #login-form input, #login-form button { width: 240px; padding: 9px; border-radius: 4px; border: none; font-family: monospace; }
-    #login-error { color: #f7768e; font-size: 12px; max-width: 280px; text-align: center; min-height: 16px; }
-    #save-msg { color: #9ece6a; font-size: 12px; }
-  </style>
+
+    body {
+        margin: 0;
+        background: linear-gradient(155deg, #e7f5e4 0%, #f7f2e4 52%, #fcebf2 100%);
+        color: #2f4338;
+        font-family: "Trebuchet MS", "Segoe UI", monospace, sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+        touch-action: none;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 16px;
+        background: rgba(255, 252, 244, 0.9);
+        border-bottom: 2px solid #cde3c8;
+        box-shadow: 0 2px 10px rgba(72, 108, 82, 0.08);
+        font-size: 13px;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .brand-badge {
+        background: #dff2dc;
+        color: #2d533b;
+        border: 1px solid #b5dab0;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: bold;
+        font-size: 12px;
+    }
+
+    #status {
+        background: #f5f0e2;
+        color: #3d5246;
+        border: 1px solid #e2d8be;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: monospace;
+        font-size: 12px;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #btn-save {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 2px solid #e99bb4;
+        background: linear-gradient(180deg, #ffd2e0 0%, #f5b0c4 100%);
+        color: #4a2835;
+        font-weight: bold;
+        font-size: 12px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(224, 134, 165, 0.25);
+        transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    #btn-save:hover:not(:disabled) {
+        transform: translateY(-1px);
+        filter: brightness(1.03);
+    }
+
+    #btn-save:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        min-height: 0;
+    }
+
+    .canvas-frame {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 8px;
+        background: linear-gradient(145deg, #d7b796 0%, #bd9876 100%);
+        border: 3px solid #9f7c5c;
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(66, 94, 72, 0.2), inset 0 2px 4px rgba(255, 250, 240, 0.5);
+        max-width: 744px;
+        width: 100%;
+        min-height: 0;
+    }
+
+    canvas {
+        width: 100%;
+        max-width: 720px;
+        max-height: 62dvh;
+        aspect-ratio: 3/2;
+        image-rendering: pixelated;
+        border: 3px solid #fffaf0;
+        border-radius: 10px;
+        background: #98c198;
+        display: block;
+    }
+
+    #hud {
+        margin: 0;
+        padding: 7px 14px;
+        background: rgba(255, 253, 247, 0.92);
+        border: 1.5px solid #cde3c8;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #365442;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(72, 108, 82, 0.08);
+    }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        font-size: 11px;
+        color: #4c6356;
+    }
+
+    .legend-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255, 253, 247, 0.8);
+        border: 1px solid #d9e6d4;
+        padding: 3px 9px;
+        border-radius: 999px;
+    }
+
+    .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .controls {
+        display: none;
+        height: 30dvh;
+        padding: 12px 24px;
+        justify-content: center;
+        align-items: center;
+        background: rgba(255, 252, 244, 0.92);
+        border-top: 2px solid #cde3c8;
+    }
+
+    @media (pointer: coarse) {
+        .controls { display: flex; }
+    }
+
+    .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(3, 48px);
+        gap: 5px;
+    }
+
+    .btn {
+        background: #d8efd4;
+        border: 2px solid #a8d2a2;
+        border-radius: 12px;
+        color: #2f4338;
+        font-size: 18px;
+        font-weight: bold;
+        touch-action: none;
+    }
+
+    .btn:active {
+        background: #f5b0c4;
+        border-color: #e48fa8;
+        color: #4a2835;
+    }
+
+    #login-box {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(155deg, #dcf1d9 0%, #f8f2e2 50%, #fbe7ef 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        padding: 16px;
+    }
+
+    .login-card {
+        background: #fffdf7;
+        border: 3px solid #c2dfc0;
+        border-radius: 22px;
+        padding: 28px 26px 22px;
+        box-shadow: 0 16px 36px rgba(72, 108, 82, 0.16);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 330px;
+    }
+
+    .login-card h3 {
+        margin: 0;
+        color: #2e513b;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .login-subtitle {
+        margin: 0 0 6px;
+        font-size: 12px;
+        color: #678072;
+        text-align: center;
+    }
+
+    #login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+    }
+
+    #login-form input,
+    #login-form button {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+    #login-form input {
+        border: 1.5px solid #cde0c9;
+        background: #faf8f1;
+        color: #2f4338;
+        outline: none;
+    }
+
+    #login-form input:focus {
+        border-color: #93c48e;
+        background: #ffffff;
+    }
+
+    #login-form button {
+        border: 2px solid #e99bb4;
+        background: linear-gradient(180deg, #ffd2e0 0%, #f5b0c4 100%);
+        color: #4a2835;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(224, 134, 165, 0.25);
+    }
+
+    #login-form button:hover:not(:disabled) {
+        filter: brightness(1.03);
+    }
+
+    #login-error {
+        color: #c94a63;
+        font-size: 12px;
+        max-width: 280px;
+        text-align: center;
+        min-height: 16px;
+        margin: 2px 0 0;
+    }
+
+    #save-msg {
+        color: #3a7a48;
+        font-size: 12px;
+        font-weight: 600;
+    }
+</style>
+
 </head>
 <body>
   <div id="login-box">
-    <h3>Vector Valley (SQLite Starter)</h3>
-    <form id="login-form">
-      <input id="uname" placeholder="Nama pengguna / NIM" autocomplete="username" required />
-      <input id="upass" type="password" placeholder="Kata sandi akun uji" autocomplete="current-password" required />
-      <button id="btn-go" type="submit" style="background:#7aa2f7;color:#1a1b26;font-weight:bold;cursor:pointer;">Login dan Muat Progres</button>
-    </form>
-    <p id="login-error"></p>
+    <div class="login-card">
+      <div style="font-size:34px;line-height:1;">🐰🌿</div>
+      <h3>The Lost Bunny</h3>
+      <p class="login-subtitle">Whimsical Forest Adventure • Aljabar Linear Bab 3</p>
+      <form id="login-form">
+        <input id="uname" placeholder="Nama pengguna / NIM" autocomplete="username" required />
+        <input id="upass" type="password" placeholder="Kata sandi akun uji" autocomplete="current-password" required />
+        <button id="btn-go" type="submit">✨ Masuk ke Hutan & Muat Progres</button>
+      </form>
+      <p id="login-error"></p>
+    </div>
   </div>
 
   <div class="topbar">
-    <span id="status">Belum login</span>
+    <div class="topbar-left">
+      <span class="brand-badge">🐰 The Lost Bunny</span>
+      <span id="status">Belum login</span>
+    </div>
     <div class="topbar-right">
       <span id="save-msg"></span>
       <button id="btn-save" disabled>💾 Simpan ke SQLite</button>
     </div>
   </div>
   <div class="screen">
-    <canvas id="gba" width="240" height="160"></canvas>
-    <p id="hud" style="font-size:12px;color:#a9b1d6;text-align:center;">Login untuk mulai bermain.</p>
+    <div class="canvas-frame">
+      <canvas id="gba" width="240" height="160"></canvas>
+    </div>
+    <p id="hud">Login untuk mulai bertualang di hutan ajaib.</p>
+    <div class="legend">
+      <span class="legend-chip"><span class="dot" style="background:#8ed0f8;border:1px solid #59a9dc;"></span>Wind Zone (u + w)</span>
+      <span class="legend-chip"><span class="dot" style="background:#c2ecff;border:1px solid #88c8ea;"></span>Lantai Es (Inersia)</span>
+      <span class="legend-chip"><span class="dot" style="background:#60966c;"></span>Pohon & Semak (Proyeksi)</span>
+      <span class="legend-chip"><span class="dot" style="background:#2850dc;"></span>Penjaga Hutan (LOS)</span>
+    </div>
   </div>
   <div class="controls">
     <div class="dpad">
@@ -159,13 +449,13 @@
             ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
             statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)}`;
-            hudEl.style.color = engine.is_spotted() ? '#f7768e' : '#a9b1d6';
+            hudEl.style.color = engine.is_spotted() ? '#c94a63' : '#365442';
             hudEl.textContent = engine.is_spotted()
-              ? '⚠️ TERDETEKSI OLEH TRAINER! (Bab 3.2, hasil kali titik)'
-              : 'Gerak: WASD atau tombol panah | Lantai es: inersia | Dinding: proyeksi (Bab 3.3)';
+              ? '⚠️ TERDETEKSI PENJAGA HUTAN! (Bab 3.2: Dot Product)'
+              : '🐰 Gerak: WASD/Panah | 💨 Arus Angin: u + w | ❄️ Es: Inersia | 🌲 Pohon: Proyeksi';
             animId = requestAnimationFrame(loop);
           } catch (err) {
-            hudEl.style.color = '#f7768e';
+            hudEl.style.color = '#c94a63';
             hudEl.textContent = 'Eksekusi WASM terhenti. Periksa konsol peramban dan jalankan cargo test untuk memeriksa fungsi todo!() di game_wasm/src/linalg.rs.';
             console.error(err);
             if (animId) cancelAnimationFrame(animId);
@@ -207,13 +497,13 @@
         }
         if (!resp.ok) {
           const data = await resp.json().catch(() => ({}));
-          saveMsgEl.style.color = '#f7768e';
+          saveMsgEl.style.color = '#c94a63';
           saveMsgEl.textContent = data.error || 'Gagal menyimpan progres.';
           return;
         }
         const data = await resp.json();
         distanceWalked = Number(data.distance_walked) || 0;
-        saveMsgEl.style.color = '#9ece6a';
+        saveMsgEl.style.color = '#2f7a44';
         saveMsgEl.textContent =
           `Progres tersimpan! Total jarak: ${distanceWalked.toFixed(2)}`;
         setTimeout(() => {
@@ -222,7 +512,7 @@
           }
         }, 2500);
       } catch (err) {
-        saveMsgEl.style.color = '#f7768e';
+        saveMsgEl.style.color = '#c94a63';
         saveMsgEl.textContent = 'Gagal terhubung ke server.';
         console.error(err);
       } finally {
