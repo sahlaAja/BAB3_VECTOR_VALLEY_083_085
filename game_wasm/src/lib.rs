@@ -40,6 +40,13 @@ pub struct GameEngine {
     player_vel: Vec2,
     trainer_pos: Vec2,
     trainer_dir: Vec2,
+    patrol_p1: Vec2,
+    patrol_p2: Vec2,
+    patrol_to_p2: bool,
+    patrol_speed: f32,
+    carrots: Vec<(Vec2, bool)>,
+    house_pos: Vec2,
+    reached_home: bool,
     spotted: bool,
     input_mask: u8,
     tick: u32,
@@ -49,12 +56,25 @@ pub struct GameEngine {
 impl GameEngine {
     #[wasm_bindgen(constructor)]
     pub fn new(pos_x: f32, pos_y: f32) -> Self {
+        let p1 = Vec2::new(96.0, 96.0);
+        let p2 = Vec2::new(192.0, 96.0);
         let mut engine = Self {
             buffer: vec![0; WIDTH * HEIGHT * 4],
             player_pos: Vec2::new(pos_x, pos_y),
             player_vel: Vec2::new(0.0, 0.0),
-            trainer_pos: Vec2::new(176.0, 96.0),
-            trainer_dir: Vec2::new(-1.0, 0.0),
+            trainer_pos: p1,
+            trainer_dir: Vec2::new(1.0, 0.0),
+            patrol_p1: p1,
+            patrol_p2: p2,
+            patrol_to_p2: true,
+            patrol_speed: 0.8,
+            carrots: vec![
+                (Vec2::new(64.0, 48.0), false),   // Wortel 1 (di area Wind Zone)
+                (Vec2::new(144.0, 48.0), false),  // Wortel 2 (di area Lantai Es)
+                (Vec2::new(160.0, 128.0), false), // Wortel 3 (dekat jalur patroli)
+            ],
+            house_pos: Vec2::new(208.0, 16.0),    // Rumah Kelinci (pojok kanan atas)
+            reached_home: false,
             spotted: false,
             input_mask: 0,
             tick: 0,
@@ -81,6 +101,18 @@ impl GameEngine {
 
     pub fn get_pos_y(&self) -> f32 {
         self.player_pos.y
+    }
+
+    pub fn get_carrots_collected(&self) -> usize {
+        self.carrots.iter().filter(|(_, collected)| *collected).count()
+    }
+
+    pub fn get_carrots_total(&self) -> usize {
+        self.carrots.len()
+    }
+
+    pub fn has_reached_home(&self) -> bool {
+        self.reached_home
     }
 
     pub fn update(&mut self) {
@@ -126,6 +158,33 @@ impl GameEngine {
         self.player_pos = next;
 
         self.tick = self.tick.wrapping_add(1);
+        let target = if self.patrol_to_p2{
+            self.patrol_p2
+        } else{
+            self.patrol_p1
+        };
+        let diff = target.sub(self.trainer_pos);
+        let dist = diff.norm();
+
+        if dist <= self.patrol_speed {
+            self.trainer_pos = target;
+            self.patrol_to_p2 = !self.patrol_to_p2;
+        } else {
+            let dir = diff.normalize();
+            self.trainer_dir = dir;
+            self.trainer_pos = self.trainer_pos.add(dir.scale(self.patrol_speed));
+        }
+
+        for (carrot_pos, collected) in &mut self.carrots {
+            if !*collected && self.player_pos.sub(*carrot_pos).norm() < 12.0 {
+                *collected = true;
+            }
+        }
+        let all_collected = self.carrots.iter().all(|(_, collected)| *collected);
+        if all_collected && self.player_pos.sub(self.house_pos).norm() < 14.0 {
+            self.reached_home = true;
+        }
+
         self.spotted = trainer_can_see(
             self.trainer_pos,
             self.trainer_dir,
@@ -323,6 +382,42 @@ impl GameEngine {
         self.draw_rect(x + 11, by + 10, 1, 1, [247, 170, 194, 255]);
         self.draw_rect(x + 7, by + 10, 2, 1, [236, 132, 158, 255]);
     }
+    fn draw_fox_guardian(&mut self, x: i32, y: i32) {
+        // Telinga rubah runcing
+        self.draw_rect(x + 3, y + 1, 3, 3, [216, 118, 66, 255]);
+        self.draw_rect(x + 10, y + 1, 3, 3, [216, 118, 66, 255]);
+        self.draw_rect(x + 4, y + 2, 1, 1, [252, 238, 218, 255]);
+        self.draw_rect(x + 11, y + 2, 1, 1, [252, 238, 218, 255]);
+        // Kepala & badan rubah hangat
+        self.draw_rect(x + 2, y + 4, 12, 10, [224, 128, 72, 255]);
+        // Pipi/dada cream
+        self.draw_rect(x + 4, y + 10, 8, 4, [252, 238, 218, 255]);
+        // Mata penjaga
+        self.draw_rect(x + 4, y + 7, 2, 2, [45, 35, 40, 255]);
+        self.draw_rect(x + 10, y + 7, 2, 2, [45, 35, 40, 255]);
+    }
+
+    fn draw_carrot(&mut self, x: i32, y: i32) {
+        // Daun wortel hijau
+        self.draw_rect(x + 6, y + 3, 4, 2, [90, 175, 95, 255]);
+        self.draw_rect(x + 7, y + 2, 2, 1, [115, 200, 115, 255]);
+        // Badan wortel oranye cerah
+        self.draw_rect(x + 6, y + 5, 4, 4, [245, 140, 55, 255]);
+        self.draw_rect(x + 7, y + 9, 2, 3, [235, 120, 45, 255]);
+    }
+
+    fn draw_bunny_house(&mut self, x: i32, y: i32) {
+        // Atap pastel soft pink
+        self.draw_rect(x + 1, y + 4, 14, 4, [242, 156, 182, 255]);
+        self.draw_rect(x + 3, y + 2, 10, 2, [245, 176, 196, 255]);
+        self.draw_rect(x + 5, y + 1, 6, 1, [245, 176, 196, 255]);
+        // Dinding rumah cream
+        self.draw_rect(x + 2, y + 8, 12, 7, [252, 245, 232, 255]);
+        // Pintu kayu coklat muda
+        self.draw_rect(x + 6, y + 10, 4, 5, [168, 124, 92, 255]);
+        // Jendela kecil sky blue
+        self.draw_rect(x + 11, y + 10, 2, 2, [145, 206, 245, 255]);
+    }
 
     fn render(&mut self) {
         for ty in 0..10 {
@@ -338,16 +433,30 @@ impl GameEngine {
             }
         }
 
+        // Rumah Kelinci (tujuan akhir)
+        self.draw_bunny_house(self.house_pos.x as i32, self.house_pos.y as i32);
+
+        // Wortel yang belum diambil
+        let pending_carrots: Vec<(i32, i32)> = self
+            .carrots
+            .iter()
+            .filter(|&&(_, collected)| !collected)
+            .map(|&(carrot_pos, _)| (carrot_pos.x as i32, carrot_pos.y as i32))
+            .collect();
+        for (cx, cy) in pending_carrots {
+            self.draw_carrot(cx, cy);
+        }
+
         // NPC Penjaga Hutan (sementara masih kotak biru — nanti diupdate Sahla di Tahap 2)
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
-        self.draw_rect(tx + 2, ty + 2, 12, 12, [40, 80, 220, 255]);
-        let face_x = tx + 7 + (self.trainer_dir.x * 4.0) as i32;
-        let face_y = ty + 7 + (self.trainer_dir.y * 4.0) as i32;
-        self.draw_rect(face_x, face_y, 2, 2, [255, 235, 120, 255]);
+        self.draw_fox_guardian(tx, ty);
+        let face_x = tx + 7 + (self.trainer_dir.x * 5.0) as i32;
+        let face_y = ty + 7 + (self.trainer_dir.y * 5.0) as i32;
+        self.draw_rect(face_x, face_y, 2, 2, [255, 240, 130, 255]);
 
         if self.spotted {
-            self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 50, 50, 255]);
-            self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 50, 50, 255]);
+            self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 65, 85, 255]);
+            self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 65, 85, 255]);
         }
 
         // Karakter utama: Kelinci Kecil

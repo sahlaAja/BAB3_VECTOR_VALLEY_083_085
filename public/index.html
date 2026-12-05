@@ -448,11 +448,20 @@
             const px = new Uint8ClampedArray(wasm.memory.buffer, engine.get_buffer_ptr(), 240 * 160 * 4);
             ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
-            statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)}`;
-            hudEl.style.color = engine.is_spotted() ? '#c94a63' : '#365442';
-            hudEl.textContent = engine.is_spotted()
-              ? '⚠️ TERDETEKSI PENJAGA HUTAN! (Bab 3.2: Dot Product)'
-              : '🐰 Gerak: WASD/Panah | 💨 Arus Angin: u + w | ❄️ Es: Inersia | 🌲 Pohon: Proyeksi';
+            const carrotsText = `🥕 ${engine.get_carrots_collected()}/${engine.get_carrots_total()}`;
+            statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)} | ${carrotsText}`;
+
+            if (engine.has_reached_home()) {
+              hudEl.style.color = '#9ece6a';
+              hudEl.textContent = '🏡 YEAY! Kelinci berhasil mengumpulkan semua wortel dan pulang ke rumah!';
+            } else if (engine.is_spotted()) {
+              hudEl.style.color = '#f7768e';
+              hudEl.textContent = '⚠️ TERDETEKSI PENJAGA HUTAN! (Bab 3.2: Dot Product + Patroli Vektor)';
+            } else {
+              hudEl.style.color = '#d8e6d5';
+              hudEl.textContent = '🐰 Kumpulkan 3 wortel lalu pulang ke rumah! | 💨 Angin: u + w | 🦊 Penjaga: Patroli';
+            }
+
             animId = requestAnimationFrame(loop);
           } catch (err) {
             hudEl.style.color = '#c94a63';
