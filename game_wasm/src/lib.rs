@@ -11,16 +11,16 @@ const BTN_DOWN: u8 = 1 << 1;
 const BTN_LEFT: u8 = 1 << 2;
 const BTN_RIGHT: u8 = 1 << 3;
 
-// 0 = Rumput, 1 = Dinding, 2 = Lantai Es
+// 0 = Rumput/Jalan Hutan, 1 = Pohon/Semak (Obstacle), 2 = Lantai Es Ajaib, 3 = Wind Zone / Arus Sungai
 const MAP: [[u8; 15]; 10] = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 3, 3, 3, 0, 0, 2, 2, 2, 0, 0, 0, 1],
+    [1, 0, 0, 3, 3, 3, 0, 0, 2, 2, 2, 0, 1, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 1, 1, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ];
@@ -42,6 +42,7 @@ pub struct GameEngine {
     trainer_dir: Vec2,
     spotted: bool,
     input_mask: u8,
+    tick: u32,
 }
 
 #[wasm_bindgen]
@@ -56,6 +57,7 @@ impl GameEngine {
             trainer_dir: Vec2::new(-1.0, 0.0),
             spotted: false,
             input_mask: 0,
+            tick: 0,
         };
         engine.render();
         engine
@@ -106,6 +108,12 @@ impl GameEngine {
             self.player_vel = input.normalize().scale(1.5);
         }
 
+        // Fitur 1 (Opsi 1): Wind Zone / Arus Sungai (penjumlahan vektor u + w)
+        if tile == 3 {
+            let wind = Vec2::new(0.7, 0.0); // vektor gaya dorong konstan ke kanan
+            self.player_vel = self.player_vel.add(wind);
+        }
+
         let mut next = self.player_pos.add(self.player_vel);
         if self.hits_wall(next.x, self.player_pos.y) {
             self.player_vel = self.player_vel.slide_along_wall(Vec2::new(1.0, 0.0));
@@ -117,6 +125,7 @@ impl GameEngine {
         }
         self.player_pos = next;
 
+        self.tick = self.tick.wrapping_add(1);
         self.spotted = trainer_can_see(
             self.trainer_pos,
             self.trainer_dir,
@@ -160,20 +169,178 @@ impl GameEngine {
         }
     }
 
+    fn draw_grass_tile(&mut self, x: i32, y: i32, tx: usize, ty: usize) {
+        // Rumput pastel sage bergantian lembut
+        let base = if (tx + ty) % 2 == 0 {
+            [170, 214, 162, 255]
+        } else {
+            [162, 208, 154, 255]
+        };
+        self.draw_rect(x, y, 16, 16, base);
+
+        // Jalan setapak hutan warna cream hangat (jalur utama & jalur patroli)
+        let on_main_path = (ty == 4 && (2..=12).contains(&tx))
+            || (tx == 2 && (4..=7).contains(&ty))
+            || (ty == 6 && (6..=12).contains(&tx));
+        if on_main_path {
+            self.draw_rect(x + 1, y + 1, 14, 14, [218, 202, 172, 255]);
+            self.draw_rect(x + 2, y + 2, 12, 12, [238, 226, 198, 255]);
+            // Batu kerikil lembut di jalan setapak
+            if (tx * 3 + ty) % 2 == 0 {
+                self.draw_rect(x + 4, y + 5, 2, 1, [214, 198, 168, 255]);
+                self.draw_rect(x + 10, y + 11, 2, 1, [214, 198, 168, 255]);
+            }
+            return;
+        }
+
+        // Bunga liar pastel yang bergoyang pelan di atas rumput
+        let sway = ((self.tick / 24) % 2) as i32;
+        match (tx * 7 + ty * 13) % 5 {
+            0 => {
+                // Bunga soft pink
+                self.draw_rect(x + 4 + sway, y + 6, 1, 3, [118, 174, 126, 255]);
+                self.draw_rect(x + 3 + sway, y + 4, 3, 2, [247, 178, 200, 255]);
+                self.draw_rect(x + 4 + sway, y + 5, 1, 1, [255, 240, 165, 255]);
+            }
+            1 => {
+                // Bunga cream & kuning mentega
+                self.draw_rect(x + 10, y + 10, 1, 3, [118, 174, 126, 255]);
+                self.draw_rect(x + 9 + sway, y + 8, 3, 2, [255, 249, 232, 255]);
+                self.draw_rect(x + 10 + sway, y + 9, 1, 1, [252, 224, 126, 255]);
+            }
+            2 => {
+                // Helai rumput kecil
+                self.draw_rect(x + 6, y + 10, 1, 2, [136, 186, 130, 255]);
+                self.draw_rect(x + 8, y + 9, 1, 3, [136, 186, 130, 255]);
+            }
+            _ => {}
+        }
+    }
+
+    fn draw_obstacle_tile(&mut self, x: i32, y: i32, tx: usize, ty: usize) {
+        // Dasar rumput sage
+        self.draw_rect(x, y, 16, 16, [154, 198, 148, 255]);
+        let is_border = tx == 0 || tx == 14 || ty == 0 || ty == 9;
+
+        if is_border || (tx + ty) % 2 == 0 {
+            // Pohon hutan fantasi rimbun & berbunga
+            self.draw_rect(x + 4, y + 13, 8, 2, [126, 172, 122, 255]); // bayangan
+            self.draw_rect(x + 6, y + 10, 4, 5, [168, 124, 92, 255]);  // batang
+            self.draw_rect(x + 7, y + 10, 1, 4, [192, 148, 114, 255]); // highlight batang
+            self.draw_rect(x + 2, y + 3, 12, 8, [86, 142, 98, 255]);   // daun gelap
+            self.draw_rect(x + 3, y + 2, 10, 7, [106, 166, 116, 255]); // daun utama
+            self.draw_rect(x + 5, y + 1, 6, 3, [132, 190, 138, 255]);  // puncak terang
+            // Bunga pastel di tajuk pohon
+            self.draw_rect(x + 4, y + 4, 2, 2, [247, 178, 200, 255]);
+            self.draw_rect(x + 10, y + 6, 2, 2, [255, 246, 224, 255]);
+        } else {
+            // Semak berry & batu kecil lucu (variasi obstacle dalam hutan)
+            self.draw_rect(x + 3, y + 12, 10, 2, [126, 172, 122, 255]); // bayangan
+            self.draw_rect(x + 2, y + 5, 12, 8, [92, 152, 106, 255]);   // semak
+            self.draw_rect(x + 4, y + 4, 8, 6, [118, 178, 128, 255]);   // puncak semak
+            // Berry soft pink / coral
+            self.draw_rect(x + 4, y + 7, 2, 2, [242, 132, 158, 255]);
+            self.draw_rect(x + 9, y + 6, 2, 2, [242, 132, 158, 255]);
+            self.draw_rect(x + 7, y + 10, 2, 1, [255, 224, 150, 255]);
+        }
+    }
+
+    fn draw_ice_tile(&mut self, x: i32, y: i32, tx: usize, ty: usize) {
+        // Lantai Es Ajaib (pastel ice blue + tepi kristal)
+        self.draw_rect(x, y, 16, 16, [192, 234, 254, 255]);
+        self.draw_rect(x, y, 16, 1, [224, 246, 255, 255]);
+        self.draw_rect(x + 2, y + 12, 5, 1, [166, 218, 246, 255]);
+        // Kilauan es berkedip halus
+        let phase = ((self.tick / 18) as usize + tx + ty) % 3;
+        if phase == 0 {
+            self.draw_rect(x + 4, y + 4, 2, 2, [255, 255, 255, 255]);
+            self.draw_rect(x + 11, y + 9, 1, 1, [255, 255, 255, 255]);
+        } else if phase == 1 {
+            self.draw_rect(x + 10, y + 5, 2, 2, [255, 255, 255, 255]);
+            self.draw_rect(x + 3, y + 10, 1, 1, [255, 255, 255, 255]);
+        }
+    }
+
+    fn draw_wind_tile(&mut self, x: i32, y: i32) {
+        // Dasar Wind Zone / Arus Sungai (sky blue pastel)
+        self.draw_rect(x, y, 16, 16, [142, 208, 248, 255]);
+        self.draw_rect(x, y, 16, 1, [176, 226, 252, 255]);
+        self.draw_rect(x, y + 15, 16, 1, [120, 190, 236, 255]);
+
+        // Animasi garis arus angin mengalir ke kanan (sesuai vektor w = (0.7, 0.0))
+        let shift = ((self.tick / 3) % 16) as i32;
+        for i in 0..6 {
+            let sx = (2 + shift + i) % 16;
+            self.draw_rect(x + sx, y + 4, 1, 1, [242, 252, 255, 255]);
+        }
+        // Kepala panah kecil baris atas
+        let tip1 = (7 + shift) % 16;
+        self.draw_rect(x + tip1, y + 3, 1, 1, [242, 252, 255, 255]);
+        self.draw_rect(x + tip1, y + 5, 1, 1, [242, 252, 255, 255]);
+
+        for i in 0..7 {
+            let sx = (9 + shift + i) % 16;
+            self.draw_rect(x + sx, y + 11, 1, 1, [230, 246, 255, 255]);
+        }
+        // Kepala panah kecil baris bawah
+        let tip2 = (15 + shift) % 16;
+        self.draw_rect(x + tip2, y + 10, 1, 1, [230, 246, 255, 255]);
+        self.draw_rect(x + tip2, y + 12, 1, 1, [230, 246, 255, 255]);
+    }
+
+    fn draw_bunny(&mut self, x: i32, y: i32) {
+        // Animasi hop lucu saat kelinci bergerak
+        let is_moving = self.player_vel.norm() > 0.05;
+        let hop = if is_moving && (self.tick / 7) % 2 == 1 { -1 } else { 0 };
+        let by = y + hop;
+
+        // Bayangan lembut di tanah (tetap di bawah walau kelinci melompat)
+        self.draw_rect(x + 4, y + 14, 8, 2, [120, 158, 118, 255]);
+
+        // Outline lembut telinga & badan agar kontras jelas di semua tile
+        self.draw_rect(x + 3, by + 0, 5, 6, [186, 168, 152, 255]);
+        self.draw_rect(x + 8, by + 0, 5, 6, [186, 168, 152, 255]);
+        self.draw_rect(x + 2, by + 5, 12, 10, [186, 168, 152, 255]);
+
+        // Telinga panjang (cream + dalam soft pink)
+        self.draw_rect(x + 4, by + 1, 3, 5, [255, 250, 240, 255]);
+        self.draw_rect(x + 9, by + 1, 3, 5, [255, 250, 240, 255]);
+        self.draw_rect(x + 5, by + 2, 1, 3, [247, 176, 198, 255]);
+        self.draw_rect(x + 10, by + 2, 1, 3, [247, 176, 198, 255]);
+
+        // Kepala & badan kelinci fluffy
+        self.draw_rect(x + 3, by + 6, 10, 8, [255, 250, 240, 255]);
+        self.draw_rect(x + 4, by + 13, 8, 1, [238, 228, 212, 255]);
+
+        // Mata imut dengan kilau putih
+        self.draw_rect(x + 5, by + 8, 2, 2, [54, 42, 52, 255]);
+        self.draw_rect(x + 9, by + 8, 2, 2, [54, 42, 52, 255]);
+        self.draw_rect(x + 5, by + 8, 1, 1, [255, 255, 255, 255]);
+        self.draw_rect(x + 9, by + 8, 1, 1, [255, 255, 255, 255]);
+
+        // Pipi soft pink & hidung mungil
+        self.draw_rect(x + 4, by + 10, 1, 1, [247, 170, 194, 255]);
+        self.draw_rect(x + 11, by + 10, 1, 1, [247, 170, 194, 255]);
+        self.draw_rect(x + 7, by + 10, 2, 1, [236, 132, 158, 255]);
+    }
+
     fn render(&mut self) {
         for ty in 0..10 {
             for tx in 0..15 {
-                let c = match MAP[ty][tx] {
-                    1 => [45, 90, 55, 255],
-                    2 => [165, 225, 250, 255],
-                    _ => [130, 200, 100, 255],
-                };
-                self.draw_rect(tx as i32 * 16, ty as i32 * 16, 16, 16, c);
+                let px = tx as i32 * 16;
+                let py = ty as i32 * 16;
+                match MAP[ty][tx] {
+                    1 => self.draw_obstacle_tile(px, py, tx, ty),
+                    2 => self.draw_ice_tile(px, py, tx, ty),
+                    3 => self.draw_wind_tile(px, py),
+                    _ => self.draw_grass_tile(px, py, tx, ty),
+                }
             }
         }
+
+        // NPC Penjaga Hutan (sementara masih kotak biru — nanti diupdate Sahla di Tahap 2)
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
         self.draw_rect(tx + 2, ty + 2, 12, 12, [40, 80, 220, 255]);
-        // Indikator arah hadap Trainer
         let face_x = tx + 7 + (self.trainer_dir.x * 4.0) as i32;
         let face_y = ty + 7 + (self.trainer_dir.y * 4.0) as i32;
         self.draw_rect(face_x, face_y, 2, 2, [255, 235, 120, 255]);
@@ -182,12 +349,8 @@ impl GameEngine {
             self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 50, 50, 255]);
             self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 50, 50, 255]);
         }
-        self.draw_rect(
-            self.player_pos.x as i32 + 2,
-            self.player_pos.y as i32 + 2,
-            12,
-            12,
-            [225, 55, 55, 255],
-        );
+
+        // Karakter utama: Kelinci Kecil
+        self.draw_bunny(self.player_pos.x as i32, self.player_pos.y as i32);
     }
 }
