@@ -298,10 +298,274 @@
         font-size: 12px;
         font-weight: 600;
     }
+
+    #win-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(47, 67, 56, 0.42);
+        backdrop-filter: blur(3px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 20;
+        padding: 16px;
+    }
+
+    #win-modal.show {
+        display: flex;
+    }
+
+    .win-card {
+        background: linear-gradient(180deg, #fffdf7 0%, #f7f4e8 100%);
+        border: 3px solid #b5dab0;
+        border-radius: 24px;
+        padding: 26px 24px 22px;
+        box-shadow: 0 18px 42px rgba(47, 67, 56, 0.28);
+        max-width: 360px;
+        width: 100%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+        from { transform: scale(0.92); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .win-badge {
+        background: #dff2dc;
+        border: 1.5px solid #b5dab0;
+        color: #2d533b;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 4px 12px;
+        border-radius: 999px;
+    }
+
+    .win-card h3 {
+        margin: 2px 0 0;
+        color: #2d533b;
+        font-size: 18px;
+        line-height: 1.35;
+    }
+
+    .win-card p {
+        margin: 0 0 6px;
+        color: #5b7265;
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
+
+    .win-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    .win-actions button {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .win-actions button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.03);
+    }
+
+    #btn-win-close {
+        background: #e7f5e4;
+        border: 2px solid #a8d2a2;
+        color: #2f4338;
+    }
+
+    #btn-win-continue {
+        background: linear-gradient(180deg, #ffd2e0 0%, #f5b0c4 100%);
+        border: 2px solid #e99bb4;
+        color: #4a2835;
+        box-shadow: 0 4px 10px rgba(224, 134, 165, 0.25);
+    }
+
+    #locked-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(47, 67, 56, 0.38);
+        backdrop-filter: blur(3px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 20;
+        padding: 16px;
+    }
+
+    #locked-modal.show {
+        display: flex;
+    }
+
+    .locked-card {
+        background: linear-gradient(180deg, #fffdf7 0%, #fbf5e4 100%);
+        border: 3px solid #e6c88a;
+        border-radius: 24px;
+        padding: 24px 24px 20px;
+        box-shadow: 0 18px 40px rgba(74, 58, 34, 0.22);
+        max-width: 350px;
+        width: 100%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        animation: popIn 0.2s ease-out;
+    }
+
+    .locked-badge {
+        background: #fdf1d1;
+        border: 1.5px solid #e6c88a;
+        color: #6b4e1e;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 4px 12px;
+        border-radius: 999px;
+    }
+
+    .locked-card h3 {
+        margin: 2px 0 0;
+        color: #5b4018;
+        font-size: 17px;
+        line-height: 1.35;
+    }
+
+    .locked-card p {
+        margin: 0;
+        color: #6c5d45;
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
+
+    .carrot-slots {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 4px 0;
+    }
+
+    .carrot-slot {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 20px;
+        background: #f5eedb;
+        border: 2px dashed #d7c49e;
+        opacity: 0.45;
+        filter: grayscale(1);
+    }
+
+    .carrot-slot.collected {
+        background: #fff3dd;
+        border: 2px solid #f0a856;
+        opacity: 1;
+        filter: none;
+        box-shadow: 0 2px 6px rgba(240, 168, 86, 0.25);
+    }
+
+    #btn-locked-close {
+        width: 100%;
+        margin-top: 4px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 2px solid #e6b86a;
+        background: linear-gradient(180deg, #ffe7b8 0%, #f8d28c 100%);
+        color: #4f3612;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    #btn-locked-close:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.03);
+    }
+
+    #carrot-toast {
+        position: fixed;
+        top: 58px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: rgba(255, 253, 247, 0.96);
+        border: 2px solid #b5dab0;
+        color: #2d533b;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: bold;
+        box-shadow: 0 8px 22px rgba(47, 67, 56, 0.18);
+        z-index: 18;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        text-align: center;
+        max-width: 90vw;
+    }
+
+    #carrot-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    #carrot-toast.unlocked {
+        background: linear-gradient(180deg, #fffbe8 0%, #f4fae8 100%);
+        border-color: #e6b86a;
+        color: #4f3612;
+    }
 </style>
 
 </head>
 <body>
+  <div id="carrot-toast" role="status" aria-live="polite"></div>
+
+  <div id="locked-modal" role="dialog" aria-modal="true" aria-labelledby="locked-title">
+    <div class="locked-card">
+      <div style="font-size:36px;line-height:1;">🔒🏡🐰</div>
+      <span id="locked-badge" class="locked-badge">🥕 0/3 Wortel Terkumpul</span>
+      <h3 id="locked-title">Pintu Rumah Masih Terkunci!</h3>
+      <div id="locked-slots" class="carrot-slots">
+        <span class="carrot-slot">🥕</span>
+        <span class="carrot-slot">🥕</span>
+        <span class="carrot-slot">🥕</span>
+      </div>
+      <p id="locked-desc">Rumah Bunny dijaga segel ajaib agar Rubah tidak bisa masuk. Kumpulkan 3 wortel dulu untuk membuka kunci rumah!</p>
+      <button id="btn-locked-close" type="button">✨ Oke, Cari Wortel Lagi!</button>
+    </div>
+  </div>
+
+  <div id="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="win-card">
+      <div style="font-size:38px;line-height:1;">🏡🐰✨</div>
+      <span class="win-badge">🥕 3/3 Wortel Terkumpul</span>
+      <h3 id="win-title">Yeay, Bunny sudah sampai di rumah dengan selamat!</h3>
+      <p>Kelinci kecil berhasil melewati hembusan angin, lantai es, dan penjaga hutan hingga pulang ke rumahnya.</p>
+      <div class="win-actions">
+        <button id="btn-win-close" type="button">Tutup</button>
+        <button id="btn-win-continue" type="button">✨ Lanjut Jelajah</button>
+      </div>
+    </div>
+  </div>
+
   <div id="login-box">
     <div class="login-card">
       <div style="font-size:34px;line-height:1;">🐰🌿</div>
@@ -357,10 +621,53 @@
     const saveBtn = document.getElementById('btn-save');
     const unameInput = document.getElementById('uname');
     const upassInput = document.getElementById('upass');
+    const winModal = document.getElementById('win-modal');
+    const btnWinClose = document.getElementById('btn-win-close');
+    const btnWinContinue = document.getElementById('btn-win-continue');
+    const lockedModal = document.getElementById('locked-modal');
+    const lockedBadge = document.getElementById('locked-badge');
+    const lockedSlots = document.getElementById('locked-slots');
+    const lockedDesc = document.getElementById('locked-desc');
+    const btnLockedClose = document.getElementById('btn-locked-close');
+    const carrotToast = document.getElementById('carrot-toast');
+
+    const HOUSE_X = 208.0;
+    const HOUSE_Y = 16.0;
 
     let engine = null;
+    let wasmModRef = null;
     let animId = null;
     let mask = 0;
+    let winNoticeShown = false;
+    let wasAtHouse = false;
+    let prevCarrots = 0;
+    let toastTimer = null;
+
+    function showCarrotToast(text, unlocked = false) {
+      carrotToast.textContent = text;
+      carrotToast.classList.toggle('unlocked', unlocked);
+      carrotToast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        carrotToast.classList.remove('show');
+      }, 2800);
+    }
+
+    function openLockedModal(collected, total) {
+      const remaining = Math.max(0, total - collected);
+      lockedBadge.textContent = `🥕 ${collected}/${total} Wortel Terkumpul`;
+      lockedSlots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const slot = document.createElement('span');
+        slot.className = i < collected ? 'carrot-slot collected' : 'carrot-slot';
+        slot.textContent = '🥕';
+        lockedSlots.appendChild(slot);
+      }
+      lockedDesc.textContent =
+        `Rumah Bunny dijaga segel ajaib agar Rubah tidak bisa masuk. Kumpulkan ${remaining} wortel lagi untuk membuka kunci pintu rumah!`;
+      mask = 0;
+      lockedModal.classList.add('show');
+    }
 
     const keys = {
       ArrowUp: 1, KeyW: 1,
@@ -370,7 +677,7 @@
     };
 
     window.addEventListener('keydown', (e) => {
-      if (!engine) return;
+      if (!engine || winModal.classList.contains('show') || lockedModal.classList.contains('show')) return;
       if (keys[e.code]) {
         e.preventDefault();
         mask |= keys[e.code];
@@ -383,6 +690,26 @@
     });
     window.addEventListener('blur', () => {
       mask = 0;
+    });
+
+    btnLockedClose.addEventListener('click', () => {
+      lockedModal.classList.remove('show');
+    });
+
+    btnWinClose.addEventListener('click', () => {
+      winModal.classList.remove('show');
+    });
+
+    btnWinContinue.addEventListener('click', () => {
+      winModal.classList.remove('show');
+      if (wasmModRef) {
+        if (engine) engine.free();
+        engine = new wasmModRef.GameEngine(32.0, 112.0);
+        winNoticeShown = false;
+        wasAtHouse = false;
+        prevCarrots = 0;
+        mask = 0;
+      }
     });
 
     document.querySelectorAll('[data-bit]').forEach((btn) => {
@@ -429,7 +756,15 @@
         }
 
         const wasm = await wasmMod.default();
+        wasmModRef = wasmMod;
+        if (engine) engine.free();
         engine = new wasmMod.GameEngine(data.pos_x, data.pos_y);
+        winNoticeShown = false;
+        prevCarrots = 0;
+        wasAtHouse = Math.hypot(data.pos_x - HOUSE_X, data.pos_y - HOUSE_Y) < 18.0;
+        winModal.classList.remove('show');
+        lockedModal.classList.remove('show');
+        carrotToast.classList.remove('show');
         const userId = data.user_id;
         distanceWalked = Number(data.distance_walked) || 0;
         upassInput.value = '';
@@ -447,13 +782,44 @@
             engine.update();
             const px = new Uint8ClampedArray(wasm.memory.buffer, engine.get_buffer_ptr(), 240 * 160 * 4);
             ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
-            const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
-            const carrotsText = `🥕 ${engine.get_carrots_collected()}/${engine.get_carrots_total()}`;
+            const curX = engine.get_pos_x();
+            const curY = engine.get_pos_y();
+            const collected = engine.get_carrots_collected();
+            const total = engine.get_carrots_total();
+            const posText = `(${curX.toFixed(1)}, ${curY.toFixed(1)})`;
+            const carrotsText = `🥕 ${collected}/${total}`;
             statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText} | Jarak: ${distanceWalked.toFixed(2)} | ${carrotsText}`;
+
+            // Toast notifikasi saat wortel bertambah & saat kunci rumah terbuka (3/3)
+            if (collected > prevCarrots) {
+              prevCarrots = collected;
+              if (collected >= total) {
+                showCarrotToast(`🔑 ${collected}/${total} Wortel lengkap! Kunci rumah terbuka — ayo pulang!`, true);
+              } else {
+                showCarrotToast(`🥕 Wortel terkumpul! (${collected}/${total}) — Sisa ${total - collected} wortel lagi`);
+              }
+            }
+
+            // Cek jika kelinci menyentuh rumah sebelum semua wortel terkumpul
+            const distToHouse = Math.hypot(curX - HOUSE_X, curY - HOUSE_Y);
+            if (!engine.has_reached_home()) {
+              if (distToHouse < 14.0 && !wasAtHouse && collected < total) {
+                wasAtHouse = true;
+                openLockedModal(collected, total);
+              } else if (distToHouse > 22.0) {
+                wasAtHouse = false;
+              }
+            }
 
             if (engine.has_reached_home()) {
               hudEl.style.color = '#2f7a44';
-              hudEl.textContent = '🏡 YEAY! Kelinci berhasil mengumpulkan semua wortel dan pulang ke rumah!';
+              hudEl.textContent = '🏡 Yeay, Bunny sudah sampai di rumah dengan selamat! (3/3 wortel)';
+              if (!winNoticeShown) {
+                winNoticeShown = true;
+                mask = 0;
+                lockedModal.classList.remove('show');
+                winModal.classList.add('show');
+              }
             } else if (engine.is_spotted()) {
               hudEl.style.color = '#c94a63';
               hudEl.textContent = '⚠️ TERDETEKSI PENJAGA HUTAN! (Bab 3.2: Dot Product + Patroli Vektor)';
@@ -495,8 +861,15 @@
         });
         if (resp.status === 401) {
           cancelAnimationFrame(animId);
+          if (engine) engine.free();
           engine = null;
           mask = 0;
+          winNoticeShown = false;
+          wasAtHouse = false;
+          prevCarrots = 0;
+          winModal.classList.remove('show');
+          lockedModal.classList.remove('show');
+          carrotToast.classList.remove('show');
           loginBox.style.display = '';
           statusEl.textContent = 'Belum login';
           saveMsgEl.textContent = '';
